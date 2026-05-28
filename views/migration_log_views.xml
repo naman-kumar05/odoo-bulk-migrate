@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_migration_log_list" model="ir.ui.view">
+        <field name="name">migration.log.list</field>
+        <field name="model">migration.log</field>
+        <field name="arch" type="xml">
+            <list string="Migration Logs"
+                  decoration-danger="level == 'error'"
+                  decoration-warning="level == 'warning'"
+                  decoration-muted="level == 'debug'">
+                <field name="create_date" string="Timestamp"/>
+                <field name="job_id"/>
+                <field name="level" widget="badge"
+                       decoration-danger="level == 'error'"
+                       decoration-warning="level == 'warning'"
+                       decoration-info="level == 'info'"/>
+                <field name="message"/>
+                <field name="record_id"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_migration_log_search" model="ir.ui.view">
+        <field name="name">migration.log.search</field>
+        <field name="model">migration.log</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="message"/>
+                <field name="job_id"/>
+                <filter name="errors" string="Errors" domain="[('level','=','error')]"/>
+                <filter name="warnings" string="Warnings" domain="[('level','=','warning')]"/>
+                <filter name="info" string="Info" domain="[('level','=','info')]"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_migration_log" model="ir.actions.act_window">
+        <field name="name">Migration Logs</field>
+        <field name="res_model">migration.log</field>
+        <field name="view_mode">list</field>
+        <field name="search_view_id" ref="view_migration_log_search"/>
+    </record>
+</odoo>

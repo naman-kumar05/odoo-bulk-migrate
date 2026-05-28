@@ -1,0 +1,204 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Form View -->
+    <record id="view_migration_job_form" model="ir.ui.view">
+        <field name="name">migration.job.form</field>
+        <field name="model">migration.job</field>
+        <field name="arch" type="xml">
+            <form string="Migration Job">
+                <header>
+                    <button name="action_test_connections" string="Test Connections"
+                            type="object" class="btn-secondary"
+                            invisible="state not in ['draft','validated']"/>
+                    <button name="action_validate" string="Validate" type="object"
+                            class="btn-secondary"
+                            invisible="state != 'draft'"/>
+                    <button name="action_start" string="Start Migration" type="object"
+                            class="btn-primary"
+                            invisible="state not in ['validated','paused']"/>
+                    <button name="action_pause" string="Pause" type="object"
+                            class="btn-warning"
+                            invisible="state != 'running'"/>
+                    <button name="action_cancel" string="Cancel" type="object"
+                            class="btn-danger"
+                            invisible="state not in ['draft','validated','paused']"/>
+                    <button name="action_reset" string="Reset" type="object"
+                            invisible="state not in ['done','failed','cancelled']"/>
+                    <field name="state" widget="statusbar"
+                           statusbar_visible="draft,validated,running,done"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_logs" type="object" class="oe_stat_button"
+                                icon="fa-list">
+                            <field name="log_count" widget="statinfo" string="Logs"/>
+                        </button>
+                        <button name="action_view_logs" type="object" class="oe_stat_button"
+                                icon="fa-exclamation-triangle">
+                            <field name="error_count" widget="statinfo" string="Errors"/>
+                        </button>
+                    </div>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name" placeholder="Migration Job Name"/>
+                        </h1>
+                        <div>
+                            <field name="reference" readonly="1"/>
+                        </div>
+                    </div>
+
+                    <!-- Progress Bar -->
+                    <group invisible="state == 'draft'">
+                        <field name="progress" widget="progressbar"
+                               options="{'current_value': 'progress', 'max_value': 100}"/>
+                        <group>
+                            <field name="total_records"/>
+                            <field name="processed_records"/>
+                        </group>
+                        <group>
+                            <field name="failed_records"/>
+                            <field name="skipped_records"/>
+                        </group>
+                    </group>
+
+                    <notebook>
+                        <page string="Connections" name="connections">
+                            <group string="Source Database">
+                                <group>
+                                    <field name="source_host"/>
+                                    <field name="source_port"/>
+                                    <field name="source_db"/>
+                                </group>
+                                <group>
+                                    <field name="source_user"/>
+                                    <field name="source_password" password="True"/>
+                                    <field name="source_model"/>
+                                </group>
+                            </group>
+                            <group string="Target Database">
+                                <group>
+                                    <field name="target_host"/>
+                                    <field name="target_port"/>
+                                    <field name="target_db"/>
+                                </group>
+                                <group>
+                                    <field name="target_user"/>
+                                    <field name="target_password" password="True"/>
+                                    <field name="target_model"/>
+                                </group>
+                            </group>
+                        </page>
+
+                        <page string="Field Mappings" name="mappings">
+                            <field name="mapping_ids">
+                                <list editable="bottom">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="source_field"/>
+                                    <field name="target_field"/>
+                                    <field name="field_type"/>
+                                    <field name="transformation"/>
+                                    <field name="default_value"
+                                           invisible="transformation != 'default'"/>
+                                    <field name="is_key"/>
+                                    <field name="skip_if_empty"/>
+                                </list>
+                            </field>
+                        </page>
+
+                        <page string="Configuration" name="config">
+                            <group>
+                                <group>
+                                    <field name="batch_size"/>
+                                    <field name="worker_count"/>
+                                    <field name="domain_filter"/>
+                                </group>
+                                <group>
+                                    <field name="dry_run"/>
+                                    <field name="enable_rollback"/>
+                                    <field name="started_at" readonly="1"/>
+                                    <field name="finished_at" readonly="1"/>
+                                    <field name="duration" readonly="1"/>
+                                </group>
+                            </group>
+                        </page>
+
+                        <page string="Notes">
+                            <field name="notes" placeholder="Add notes..."/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <!-- List View -->
+    <record id="view_migration_job_list" model="ir.ui.view">
+        <field name="name">migration.job.list</field>
+        <field name="model">migration.job</field>
+        <field name="arch" type="xml">
+            <list string="Migration Jobs" decoration-success="state == 'done'"
+                  decoration-danger="state == 'failed'"
+                  decoration-warning="state == 'running'"
+                  decoration-muted="state == 'cancelled'">
+                <field name="reference"/>
+                <field name="name"/>
+                <field name="source_db"/>
+                <field name="target_db"/>
+                <field name="source_model"/>
+                <field name="total_records"/>
+                <field name="processed_records"/>
+                <field name="progress" widget="progressbar"/>
+                <field name="state" widget="badge"
+                       decoration-success="state == 'done'"
+                       decoration-danger="state == 'failed'"
+                       decoration-warning="state == 'running'"
+                       decoration-info="state == 'validated'"/>
+                <field name="create_date"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Search View -->
+    <record id="view_migration_job_search" model="ir.ui.view">
+        <field name="name">migration.job.search</field>
+        <field name="model">migration.job</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="reference"/>
+                <field name="source_db"/>
+                <field name="target_db"/>
+                <separator/>
+                <filter name="running" string="Running" domain="[('state','=','running')]"/>
+                <filter name="failed" string="Failed" domain="[('state','=','failed')]"/>
+                <filter name="done" string="Done" domain="[('state','=','done')]"/>
+                <filter name="draft" string="Draft" domain="[('state','=','draft')]"/>
+                <separator/>
+                <filter name="dry_run" string="Dry Run" domain="[('dry_run','=',True)]"/>
+                <group expand="0" string="Group By">
+                    <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+                    <filter name="group_source" string="Source DB" context="{'group_by': 'source_db'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- Action -->
+    <record id="action_migration_job" model="ir.actions.act_window">
+        <field name="name">Migration Jobs</field>
+        <field name="res_model">migration.job</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_migration_job_search"/>
+        <field name="context">{'search_default_running': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create your first migration job
+            </p>
+            <p>
+                Configure source and target databases, define field mappings,
+                and run parallel bulk migrations between Odoo instances.
+            </p>
+        </field>
+    </record>
+</odoo>

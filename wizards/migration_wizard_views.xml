@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_migration_wizard_form" model="ir.ui.view">
+        <field name="name">migration.wizard.form</field>
+        <field name="model">migration.wizard</field>
+        <field name="arch" type="xml">
+            <form string="New Migration Setup">
+                <sheet>
+                    <group invisible="step != 'connection'" string="Step 1: Database Connections">
+                        <field name="job_name" placeholder="e.g. Migrate Customers to v19"/>
+                        <group string="Source">
+                            <field name="source_host"/>
+                            <field name="source_port"/>
+                            <field name="source_db"/>
+                            <field name="source_user"/>
+                            <field name="source_password" password="True"/>
+                            <field name="source_model" placeholder="e.g. res.partner"/>
+                        </group>
+                        <group string="Target">
+                            <field name="target_host"/>
+                            <field name="target_port"/>
+                            <field name="target_db"/>
+                            <field name="target_user"/>
+                            <field name="target_password" password="True"/>
+                            <field name="target_model" placeholder="Leave blank to use same as source"/>
+                        </group>
+                    </group>
+
+                    <group invisible="step != 'mapping'" string="Step 2: Discovered Columns">
+                        <field name="discovered_columns" readonly="1" widget="text"/>
+                    </group>
+
+                    <group invisible="step != 'options'" string="Step 3: Migration Options">
+                        <field name="batch_size"/>
+                        <field name="worker_count"/>
+                        <field name="dry_run"/>
+                    </group>
+
+                    <field name="step" invisible="1"/>
+                </sheet>
+                <footer>
+                    <button name="action_test_and_discover" string="Test &amp; Continue"
+                            type="object" class="btn-primary"
+                            invisible="step != 'connection'"/>
+                    <button name="action_create_job" string="Create Job"
+                            type="object" class="btn-primary"
+                            invisible="step not in ['options', 'mapping']"/>
+                    <button string="Cancel" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_migration_wizard" model="ir.actions.act_window">
+        <field name="name">New Migration</field>
+        <field name="res_model">migration.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+</odoo>

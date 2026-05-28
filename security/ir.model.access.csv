@@ -1,0 +1,9 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_migration_job_user,migration.job user,model_migration_job,base.group_user,1,1,1,0
+access_migration_job_manager,migration.job manager,model_migration_job,base.group_system,1,1,1,1
+access_migration_mapping_user,migration.mapping user,model_migration_mapping,base.group_user,1,1,1,1
+access_migration_log_user,migration.log user,model_migration_log,base.group_user,1,0,0,0
+access_migration_log_manager,migration.log manager,model_migration_log,base.group_system,1,1,1,1
+access_migration_worker_user,migration.worker user,model_migration_worker,base.group_user,1,0,0,0
+access_migration_worker_manager,migration.worker manager,model_migration_worker,base.group_system,1,1,1,1
+access_migration_wizard,migration.wizard,model_migration_wizard,base.group_user,1,1,1,1

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_migration_root" name="Bulk Migrate"
+              web_icon="odoo_bulk_migrate,static/description/icon.png"
+              sequence="90"/>
+
+    <menuitem id="menu_migration_jobs" name="Migration Jobs"
+              parent="menu_migration_root"
+              action="action_migration_job"
+              sequence="10"/>
+
+    <menuitem id="menu_migration_logs" name="Logs"
+              parent="menu_migration_root"
+              action="action_migration_log"
+              sequence="20"/>
+
+    <menuitem id="menu_migration_wizard" name="New Migration"
+              parent="menu_migration_root"
+              action="action_migration_wizard"
+              sequence="5"/>
+</odoo>

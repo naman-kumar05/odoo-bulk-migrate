@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_migration_mapping_list" model="ir.ui.view">
+        <field name="name">migration.mapping.list</field>
+        <field name="model">migration.mapping</field>
+        <field name="arch" type="xml">
+            <list string="Field Mappings" editable="top">
+                <field name="sequence" widget="handle"/>
+                <field name="job_id"/>
+                <field name="source_field"/>
+                <field name="target_field"/>
+                <field name="field_type"/>
+                <field name="transformation"/>
+                <field name="is_key"/>
+            </list>
+        </field>
+    </record>
+</odoo>
